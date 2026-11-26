@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 7 • Теплові двигуни. ККД теплового двигуна (8 клас)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- MathJax для відображення фізичних формул, дробів та індексів -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+
+        .physics-board {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+        }
+
+        /* Зошитова сітка в клітинку */
+        .notebook-grid {
+            background-size: 28px 28px;
+            background-image: 
+                linear-gradient(to right, #cbd5e1 1px, transparent 1px),
+                linear-gradient(to bottom, #cbd5e1 1px, transparent 1px);
+            border: 1px solid #94a3b8;
+        }
+
+        /* Поля для введення відповідей */
+        .input-box {
+            border-bottom: 4px solid #0284c7;
+            background-color: #f0f9ff;
+            color: #0c4a6e;
+            font-weight: 900;
+            padding: 6px 12px;
+            text-align: center;
+            outline: none;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s;
+        }
+        .input-box:focus {
+            background-color: #e0f2fe;
+            border-bottom-color: #0369a1;
+        }
+
+        /* Помітний скролбар для зручної навігації */
+        ::-webkit-scrollbar { width: 14px; height: 14px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 7px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 7px; border: 3px solid #e2e8f0; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        .btn-interactive {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-interactive:hover { transform: translateY(-2px); }
+        .btn-interactive:active { transform: translateY(0); }
+
+        @keyframes popSteam {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(-6deg); }
+        }
+        .lid-bounce {
+            animation: popSteam 1.4s ease-in-out infinite;
+            transform-origin: right bottom;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col overflow-hidden bg-slate-100 select-none">
+
+    <!-- ШАПКА УРОКУ -->
+    <header class="bg-white border-b-2 border-slate-200 px-4 md:px-8 py-3.5 flex items-center justify-between shrink-0 shadow-sm z-20">
+        <div class="flex items-center gap-4 md:gap-6">
+            <!-- Логотип атома за зразком зошита -->
+            <div class="hidden sm:flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-50 border-2 border-slate-800 text-slate-900 shrink-0">
+                <svg viewBox="0 0 100 100" class="w-12 h-12">
+                    <circle cx="50" cy="50" r="10" fill="currentColor"/>
+                    <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="currentColor" stroke-width="4" transform="rotate(0 50 50)"/>
+                    <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="currentColor" stroke-width="4" transform="rotate(60 50 50)"/>
+                    <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="currentColor" stroke-width="4" transform="rotate(120 50 50)"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                    Теплові двигуни. Принцип дії теплових двигунів. ККД теплового двигуна
+                </h1>
+                <p class="text-base md:text-lg text-slate-500 font-bold mt-0.5">Фізика 8 клас • Інтерактивний робочий зошит</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Рамка УРОК 7 як на скріні -->
+            <div class="border-4 border-slate-800 px-4 py-1.5 rounded-xl bg-white flex flex-col items-center justify-center min-w-[78px]">
+                <span class="text-xs font-black text-slate-700 uppercase tracking-wider leading-none">Урок</span>
+                <span class="text-3xl md:text-4xl font-black text-slate-900 leading-none mt-1">7</span>
+            </div>
+            <button onclick="toggleFullscreen()" class="hidden md:flex p-3.5 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition border-2 border-slate-300" title="На весь екран">
+                <i class="fas fa-expand text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ПАНЕЛЬ ШВИДКОГО ПЕРЕХОДУ ДО РОЗДІЛІВ -->
+    <nav class="bg-white/95 border-b border-slate-200 px-4 md:px-8 py-2.5 flex items-center gap-2 overflow-x-auto shrink-0 z-10">
+        <span class="text-base font-extrabold text-slate-500 mr-1 shrink-0">Розділи:</span>
+        <button onclick="scrollToSection('sec-1-5')" class="px-4 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 font-extrabold text-base md:text-lg shrink-0 transition">1–5. Пригадай і дослід</button>
+        <button onclick="scrollToSection('sec-6-8')" class="px-4 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-base md:text-lg shrink-0 transition">6–8. Схема і формули ККД</button>
+        <button onclick="scrollToSection('sec-9')" class="px-4 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 font-extrabold text-base md:text-lg shrink-0 transition">9. Запам’ятовую ефективно</button>
+        <button onclick="scrollToSection('sec-10-11')" class="px-4 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 font-extrabold text-base md:text-lg shrink-0 transition">10–11. Запитання</button>
+        <button onclick="scrollToSection('sec-12')" class="px-4 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 font-extrabold text-base md:text-lg shrink-0 transition">12. Задачі (12.1–12.4*)</button>
+    </nav>
+
+    <!-- ОСНОВНИЙ КОНТЕНТ ЗІ СКРОЛІНГОМ -->
+    <main id="main-scroll" class="flex-grow overflow-y-auto p-4 md:p-8 flex flex-col items-center max-w-[1280px] mx-auto w-full space-y-8 pb-24">
+
+        <!-- ЗАВДАННЯ 1–5 (Скріншот 1) -->
+        <section id="sec-1-5" class="physics-board rounded-3xl p-6 md:p-10 w-full flex flex-col gap-7">
+            
+            <!-- Пункти 1 та 2 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 flex items-start gap-5">
+                    <div class="w-12 h-12 rounded-xl bg-slate-800 text-white font-black text-2xl flex items-center justify-center shrink-0">1</div>
+                    <p class="text-2xl md:text-3xl font-bold text-slate-800 leading-snug">Налаштуйся на активну роботу на уроці.</p>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 flex items-start gap-5">
+                    <div class="w-12 h-12 rounded-xl bg-slate-800 text-white font-black text-2xl flex items-center justify-center shrink-0">2</div>
+                    <p class="text-2xl md:text-3xl font-bold text-slate-800 leading-snug">Попрацюй за методикою перевірки домашнього завдання.</p>
+                </div>
+            </div>
+
+            <!-- Пункт 3: Пригадай! -->
+            <div class="space-y-5">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-start gap-3">
+                    <span class="text-sky-600">3.</span> Пригадай!
+                </h2>
+
+                <!-- Запитання 3.1 -->
+                <div class="bg-white border-2 border-sky-100 shadow-sm rounded-2xl p-6 space-y-4">
+                    <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                        <span class="text-3xl text-sky-600">•</span> Які перетворення енергії відбуваються, коли тіло з певної висоти падає вниз?
+                    </p>
+                    <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[74px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                        <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-2 rounded-lg shadow-sm">
+                            <i class="fa-solid fa-eye mr-2"></i> Показати відповідь
+                        </span>
+                    </button>
+                    <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-6 rounded-xl text-2xl font-bold leading-relaxed">
+                        Під час падіння тіла вниз його <strong>потенціальна енергія зменшується</strong> (бо зменшується висота), а <strong>кінетична енергія збільшується</strong> (бо зростає швидкість). Тобто потенціальна енергія перетворюється на кінетичну.
+                    </div>
+                </div>
+
+                <!-- Запитання 3.2 -->
+                <div class="bg-white border-2 border-sky-100 shadow-sm rounded-2xl p-6 space-y-4">
+                    <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                        <span class="text-3xl text-sky-600">•</span> Куди «зникла» механічна енергія, коли тіло впало на землю?
+                    </p>
+                    <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[74px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                        <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-2 rounded-lg shadow-sm">
+                            <i class="fa-solid fa-eye mr-2"></i> Показати відповідь
+                        </span>
+                    </button>
+                    <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-6 rounded-xl text-2xl font-bold leading-relaxed">
+                        Механічна енергія не зникла безслідно — вона перетворилася на <strong>внутрішню енергію</strong> самого тіла та поверхні землі (тіло та земля трохи нагрілися й деформувалися під час удару).
+                    </div>
+                </div>
+
+                <!-- Запитання 3.3 -->
+                <div class="bg-white border-2 border-sky-100 shadow-sm rounded-2xl p-6 space-y-4">
+                    <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                        <span class="text-3xl text-sky-600">•</span> Що називають внутрішньою енергією тіла?
+                    </p>
+                    <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[74px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                        <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-2 rounded-lg shadow-sm">
+                            <i class="fa-solid fa-eye mr-2"></i> Показати відповідь
+                        </span>
+                    </button>
+                    <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-6 rounded-xl text-2xl font-bold leading-relaxed">
+                        <strong>Внутрішньою енергією тіла ($U$)</strong> називають суму кінетичної енергії теплового руху всіх частинок, із яких складається тіло, і потенціальної енергії їхньої взаємодії.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Пункт 4 -->
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 space-y-4">
+                <p class="text-2xl md:text-3xl font-extrabold text-amber-950 leading-snug flex items-start gap-4">
+                    <span class="w-11 h-11 rounded-xl bg-amber-600 text-white font-black text-2xl flex items-center justify-center shrink-0">4</span>
+                    <span>Поміркуй, чи можливий процес перетворення внутрішньої енергії тіла на механічну. Наведи приклади. У разі потреби скористайся текстом на с. 52.</span>
+                </p>
+                <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-amber-100 min-h-[74px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-amber-500 transition">
+                    <span class="text-xl md:text-2xl font-bold text-amber-900 bg-white/95 px-6 py-2 rounded-lg shadow-sm">
+                        <i class="fa-solid fa-lightbulb mr-2"></i> Показати відповідь та приклади
+                    </span>
+                </button>
+                <div class="hidden bg-white border-2 border-amber-400 text-slate-900 p-6 rounded-xl text-2xl font-bold leading-relaxed">
+                    <strong>Так, можливий!</strong> На цьому явищі ґрунтується робота всіх теплових двигунів. <br>
+                    <strong>Приклади:</strong> пара піднімає кришку киплячого чайника; розширення газів під час пострілу виштовхує кулю; рух поршнів у двигуні автомобіля, парової турбіни, ракети.
+                </div>
+            </div>
+
+            <!-- Пункт 5: Дослід з пробіркою, спиртівкою та корком (з малюнком зі скріна) -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-5">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-snug flex items-start gap-4">
+                    <span class="w-11 h-11 rounded-xl bg-slate-800 text-white font-black text-2xl flex items-center justify-center shrink-0">5</span>
+                    <span>Переглянь дослід, який демонструє вчитель / учителька, та зроби висновок, куди витрачається енергія, виділена під час згоряння палива.</span>
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Векторний малюнок за зразком зі скріншота: штатив, пробірка з водою, спиртівка, виліт корка -->
+                    <div class="lg:col-span-5 bg-white border-2 border-slate-300 rounded-2xl p-4 flex flex-col items-center">
+                        <svg viewBox="0 0 340 270" class="w-full max-w-[320px] h-auto">
+                            <!-- Основа штатива -->
+                            <polygon points="35,245 75,210 215,210 235,245" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+                            <rect x="35" y="245" width="200" height="12" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+                            <!-- Стрижень штатива -->
+                            <rect x="82" y="32" width="10" height="190" fill="#1e293b"/>
+                            <ellipse cx="87" cy="222" rx="12" ry="4" fill="#0f172a"/>
+
+                            <!-- Спиртівка -->
+                            <path d="M135,232 L145,205 L175,205 L185,232 Q160,242 135,232 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+                            <rect x="154" y="198" width="12" height="7" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+                            <!-- Полум'я -->
+                            <path d="M160,198 Q148,180 160,160 Q172,180 160,198 Z" fill="#f97316"/>
+                            <path d="M160,196 Q154,184 160,172 Q166,184 160,196 Z" fill="#facc15"/>
+
+                            <!-- Похила пробірка (поворот -42 deg навколо центру) -->
+                            <g transform="translate(125, 118) rotate(-42)">
+                                <!-- Скляний корпус пробірки -->
+                                <path d="M-85,-14 L65,-14 L65,14 L-85,14 A14,14 0 0,1 -85,-14 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
+                                <!-- Вода в нижній частині пробірки -->
+                                <path d="M-83,-12 L-5,-12 L-5,12 L-83,12 A12,12 0 0,1 -83,-12 Z" fill="#38bdf8" opacity="0.8"/>
+                                <!-- Бульбашки кипіння -->
+                                <circle cx="-25" cy="-4" r="2.5" fill="#ffffff"/>
+                                <circle cx="-18" cy="5" r="2" fill="#ffffff"/>
+                                <circle cx="-35" cy="3" r="3" fill="#ffffff"/>
+                                <!-- Лапка штатива -->
+                                <rect x="18" y="-17" width="14" height="34" rx="2" fill="#0f172a"/>
+                                <!-- Пара -->
+                                <path d="M68,-6 Q78,-12 88,-5 M72,4 Q82,10 92,3" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+                                <!-- Корок, що вилітає -->
+                                <g id="flying-cork" class="transition-transform duration-500">
+                                    <polygon points="88,-12 114,-16 114,16 88,12" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+                                </g>
+                            </g>
+                        </svg>
+                        <button onclick="launchCork()" class="mt-2 bg-orange-600 hover:bg-orange-700 text-white font-bold text-lg px-5 py-2 rounded-xl shadow transition">
+                            <i class="fa-solid fa-fire mr-2"></i> Нагріти воду в пробірці
+                        </button>
+                    </div>
+
+                    <!-- Поле висновку -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[210px] rounded-2xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition p-4">
+                            <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-3 rounded-xl shadow-sm text-center">
+                                <i class="fa-solid fa-pen-to-square mr-2"></i> Натисни, щоб відкрити висновок до досліду
+                            </span>
+                        </button>
+                        <div class="hidden bg-emerald-50 border-2 border-emerald-400 text-emerald-950 p-6 rounded-2xl text-2xl font-bold leading-relaxed space-y-3">
+                            <p class="text-emerald-900 font-black">Висновок:</p>
+                            <p>Енергія, яка виділяється під час згоряння палива (спирту), витрачається на:</p>
+                            <ul class="list-disc list-inside space-y-1.5 pl-2">
+                                <li>збільшення внутрішньої енергії води та пари (нагрівання та кипіння води);</li>
+                                <li>виконання <strong>механічної роботи</strong> парою, що розширюється (пара виштовхує корок із пробірки, надаючи йому кінетичної енергії);</li>
+                                <li>нагрівання самої пробірки та навколишнього повітря.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЗАВДАННЯ 6–8 (Скріншот 2: Схема теплової машини та формули ККД) -->
+        <section id="sec-6-8" class="physics-board rounded-3xl p-6 md:p-10 w-full flex flex-col gap-8">
+            
+            <!-- Завдання 6 -->
+            <div class="space-y-6">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-start gap-3">
+                    <span class="text-amber-600">6.</span> Переглянь відеофрагмент. Упиши пропущене.
+                </h2>
+
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6 text-2xl md:text-3xl font-bold text-slate-900">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span>Теплова машина складається з</span>
+                        <input type="text" id="t6-count" placeholder="..." class="input-box w-40 text-2xl md:text-3xl">
+                        <span>частин:</span>
+                    </div>
+
+                    <!-- Інтерактивна блок-схема теплової машини зі скріншота -->
+                    <div class="bg-white border-2 border-slate-300 rounded-2xl p-6 flex flex-col items-center">
+                        <div class="w-full max-w-xl flex flex-col items-center space-y-1">
+                            <!-- Прямокутник: Нагрівник -->
+                            <div class="w-72 md:w-80 border-2 border-slate-900 bg-rose-50 p-3 rounded-lg flex flex-col items-center">
+                                <input type="text" id="diag-heater" placeholder="1-ша частина..." class="w-full bg-white border-b-2 border-rose-500 text-center font-black text-rose-900 text-xl md:text-2xl py-1 outline-none rounded">
+                            </div>
+
+                            <!-- Стрілка вниз Q_н -->
+                            <div class="flex items-center justify-center relative h-14 w-full">
+                                <div class="w-1 h-14 bg-slate-900 relative">
+                                    <div class="absolute -bottom-1 -left-2 border-l-[9px] border-l-transparent border-r-[9px] border-r-transparent border-t-[12px] border-t-slate-900"></div>
+                                </div>
+                                <span class="ml-4 font-serif italic font-black text-2xl md:text-3xl text-rose-700">$Q_{\text{н}}$</span>
+                            </div>
+
+                            <!-- Овал: Робоче тіло + стрілка праворуч A -->
+                            <div class="flex items-center justify-center w-full relative">
+                                <div class="w-72 md:w-80 h-24 border-2 border-slate-900 bg-amber-50 rounded-[50%] flex items-center justify-center px-6">
+                                    <input type="text" id="diag-body" placeholder="2-га частина..." class="w-full bg-white border-b-2 border-amber-500 text-center font-black text-amber-900 text-xl md:text-2xl py-1 outline-none rounded">
+                                </div>
+                                <!-- Стрілка праворуч A -->
+                                <div class="flex items-center ml-1">
+                                    <div class="w-12 md:w-16 h-1 bg-slate-900 relative">
+                                        <div class="absolute -right-1 -top-2 border-t-[9px] border-t-transparent border-b-[9px] border-b-transparent border-l-[12px] border-l-slate-900"></div>
+                                    </div>
+                                    <span class="ml-2 font-serif italic font-black text-2xl md:text-3xl text-emerald-700 mb-6">$A$</span>
+                                </div>
+                            </div>
+
+                            <!-- Стрілка вниз Q_х -->
+                            <div class="flex items-center justify-center relative h-14 w-full">
+                                <div class="w-1 h-14 bg-slate-900 relative">
+                                    <div class="absolute -bottom-1 -left-2 border-l-[9px] border-l-transparent border-r-[9px] border-r-transparent border-t-[12px] border-t-slate-900"></div>
+                                </div>
+                                <span class="ml-4 font-serif italic font-black text-2xl md:text-3xl text-sky-700">$Q_{\text{х}}$</span>
+                            </div>
+
+                            <!-- Прямокутник: Холодильник -->
+                            <div class="w-72 md:w-80 border-2 border-slate-900 bg-sky-50 p-3 rounded-lg flex flex-col items-center">
+                                <input type="text" id="diag-cooler" placeholder="3-тя частина..." class="w-full bg-white border-b-2 border-sky-500 text-center font-black text-sky-900 text-xl md:text-2xl py-1 outline-none rounded">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Означення 3 частин -->
+                    <div class="space-y-4 leading-relaxed">
+                        <p>
+                            <input type="text" id="def-heater" placeholder="..." class="input-box w-56 text-2xl"> — це пристрій, від якого робоче тіло отримує певну кількість теплоти. 
+                            <input type="text" id="def-cooler" placeholder="..." class="input-box w-64 text-2xl"> — це об’єкт (пристрій), якому робоче тіло віддає певну кількість теплоти. 
+                            <input type="text" id="def-body" placeholder="..." class="input-box w-64 text-2xl"> — це газ, що виконує роботу в процесі свого розширення.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="checkSection6()" class="bg-amber-600 hover:bg-amber-700 text-white font-black text-xl px-7 py-3.5 rounded-xl shadow transition">
+                            Перевірити завдання 6
+                        </button>
+                        <button onclick="fillSection6()" class="bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-7 py-3.5 rounded-xl shadow transition">
+                            Заповнити правильні відповіді
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Завдання 7 -->
+            <div class="space-y-4">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-start gap-3">
+                    <span class="text-amber-600">7.</span> Упиши пропущене, послуговуючись схемою (див. завдання 6).
+                </h2>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-5 text-2xl md:text-3xl font-bold text-slate-900 leading-relaxed">
+                    <p>
+                        <input type="text" id="t7-1" placeholder="..." class="input-box w-60 text-2xl"> отримує певну кількість теплоти від <input type="text" id="t7-2" placeholder="..." class="input-box w-60 text-2xl">.
+                    </p>
+                    <p>
+                        Частина цієї теплоти перетворюється на механічну енергію (<input type="text" id="t7-3" placeholder="..." class="input-box w-60 text-2xl"> виконує роботу). Невикористана частина теплоти передається <input type="text" id="t7-4" placeholder="..." class="input-box w-64 text-2xl">.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="checkSection7()" class="bg-amber-600 hover:bg-amber-700 text-white font-black text-xl px-7 py-3.5 rounded-xl shadow transition">
+                            Перевірити завдання 7
+                        </button>
+                        <button onclick="fillSection7()" class="bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-7 py-3.5 rounded-xl shadow transition">
+                            Показати правильний текст
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Завдання 8 -->
+            <div class="space-y-4">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-start gap-3">
+                    <span class="text-amber-600">8.</span> Запиши формули обчислення коефіцієнта корисної дії теплової машини.
+                </h2>
+
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6 text-2xl md:text-3xl font-bold text-slate-900">
+                    <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[120px] rounded-2xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                        <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-2.5 rounded-xl shadow-sm">
+                            <i class="fa-solid fa-square-root-variable mr-2"></i> Показати заповнені формули, позначення та одиниці СІ
+                        </span>
+                    </button>
+
+                    <div class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center text-2xl md:text-3xl">
+                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
+                                $$\eta = \frac{A_{\text{кор}}}{Q_{\text{повна}}} \cdot 100\%$$
+                            </div>
+                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
+                                $$\eta = \frac{Q_{\text{н}} - Q_{\text{х}}}{Q_{\text{н}}}$$
+                            </div>
+                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
+                                $$\eta = \frac{A}{Q_{\text{н}}}$$
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 text-xl md:text-2xl leading-relaxed">
+                            <p>де $A_{\text{кор}}$, або $A$ — <span class="text-sky-800 underline decoration-2">корисна робота, виконана двигуном</span>, $[A_{\text{кор}}]$, або $[A] = \mathbf{\text{Дж}}$;</p>
+                            <p>$Q_{\text{повна}}$, або $Q_{\text{н}}$ — <span class="text-rose-800 underline decoration-2">кількість теплоти, отримана від нагрівника (під час згоряння палива)</span>, $[Q_{\text{повна}}]$, або $[Q_{\text{н}}] = \mathbf{\text{Дж}}$;</p>
+                            <p>$Q_{\text{х}}$ — <span class="text-indigo-800 underline decoration-2">кількість теплоти, віддана холодильнику</span>, $[Q_{\text{х}}] = \mathbf{\text{Дж}}$.</p>
+                        </div>
+
+                        <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-5 space-y-2">
+                            <p class="flex items-center gap-2"><i class="fa-solid fa-play text-amber-600 text-lg"></i> Порівняй корисну роботу та кількість теплоти, що виділяється під час повного згоряння палива:</p>
+                            <p class="text-center text-3xl text-amber-950 font-black">
+                                $$A_{\text{кор}} < Q_{\text{повна}}$$
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЗАВДАННЯ 9: ВИВЧИ ІНФОРМАЦІЮ ЗА МЕТОДИКОЮ «ЗАПАМ’ЯТОВУЮ ЕФЕКТИВНО» (Скріншот 2) -->
+        <section id="sec-9" class="physics-board rounded-3xl p-6 md:p-10 w-full flex flex-col gap-6">
+            <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-start gap-3">
+                <span class="text-indigo-600">9.</span> Вивчи інформацію за методикою «Запам’ятовую ефективно».
+            </h2>
+
+            <!-- Подвійна рамка як у робочому зошиті -->
+            <div class="border-4 border-double border-slate-800 rounded-3xl p-6 md:p-10 bg-white space-y-5 text-2xl md:text-3xl font-bold text-slate-900 leading-relaxed shadow-inner">
+                
+                <p>
+                    <strong>1. Тепловим двигуном називають машину (пристрій),</strong> що працює циклічно та перетворює енергію палива на механічну роботу.
+                </p>
+
+                <p>
+                    <strong>2. Основні частини, з яких складається теплова машина:</strong> нагрівник, робоче тіло, холодильник.
+                </p>
+
+                <p>
+                    <strong>3. Нагрівник</strong> — це пристрій, від якого робоче тіло одержує певну кількість теплоти.
+                </p>
+
+                <p>
+                    <strong>4. Робоче тіло</strong> — це газ, що виконує роботу в процесі свого розширення.
+                </p>
+
+                <p>
+                    <strong>5. Холодильник</strong> — це об’єкт, якому робоче тіло віддає певну кількість теплоти.
+                </p>
+
+                <p>
+                    <strong>6. Коефіцієнт корисної дії (ККД) нагрівника</strong> — це фізична величина, яка показує ефективність нагрівника та дорівнює відношенню корисно спожитої теплоти до всієї теплоти, що виділяється під час повного згоряння палива.
+                </p>
+
+                <div class="bg-indigo-50/80 border-2 border-indigo-200 rounded-2xl p-6 space-y-4">
+                    <p>
+                        <strong>7. Корисна робота завжди менша від кількості теплоти,</strong> що виділяється під час повного згоряння палива.
+                    </p>
+                    <div class="text-center overflow-x-auto py-2 text-2xl md:text-3xl text-indigo-950">
+                        $$\eta = \frac{A_{\text{кор}}}{Q_{\text{повна}}} \cdot 100\%\ ; \quad \eta = \frac{Q_{\text{н}} - Q_{\text{х}}}{Q_{\text{н}}}\ ; \quad \eta = \frac{A}{Q_{\text{н}}}\ .$$
+                    </div>
+                </div>
+
+                <p class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-amber-950">
+                    <strong>8. ККД теплового двигуна завжди менший за $100\%$</strong> — зазвичай він становить $20\text{–}40\%$.
+                </p>
+            </div>
+        </section>
+
+        <!-- ЗАВДАННЯ 10–11 (Скріншот 3) -->
+        <section id="sec-10-11" class="physics-board rounded-3xl p-6 md:p-10 w-full flex flex-col gap-8">
+            
+            <!-- Завдання 10 -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-5">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-start gap-3">
+                    <span class="text-teal-600">10.</span> Поміркуй, які є мінуси використання теплових двигунів. У разі потреби скористайся додатковими джерелами інформації.
+                </h2>
+                <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-teal-50 min-h-[100px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-teal-400 transition">
+                    <span class="text-xl md:text-2xl font-bold text-teal-800 bg-white/95 px-6 py-2 rounded-lg shadow-sm">
+                        <i class="fa-solid fa-eye mr-2"></i> Показати основні недоліки (мінуси)
+                    </span>
+                </button>
+                <div class="hidden bg-teal-50 border-2 border-teal-400 text-teal-950 p-6 rounded-2xl text-2xl font-bold leading-relaxed">
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Забруднення навколишнього середовища:</strong> викиди шкідливих газів ($\text{CO}_2$, $\text{CO}$, оксидів Нітрогену та Сульфуру), сажі, парниковий ефект, кислотні дощі.</li>
+                        <li><strong>Теплове забруднення:</strong> нагрівання атмосфери та водойм відпрацьованими газами та охолоджувачами.</li>
+                        <li><strong>Низький ККД ($20\text{–}40\%$)</strong> та вичерпність природних запасів викопного палива (нафти, вугілля, газу).</li>
+                        <li><strong>Шумове забруднення</strong> під час роботи двигунів.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Завдання 11 -->
+            <div class="space-y-6">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-start gap-3">
+                    <span class="text-teal-600">11.</span> Дай відповіді на запитання.
+                </h2>
+
+                <!-- Підпункт 11.1 (Червоний чайник на газовій плиті зі скріншота) -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-5">
+                    <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-snug flex items-start gap-3">
+                        <span class="text-3xl text-teal-600">•</span>
+                        На газовій плиті закипів чайник. Його кришка почала підстрибувати. Як на цьому прикладі пояснити принцип дії теплового двигуна?
+                    </p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <!-- Векторний малюнок червоного чайника на газовій конфорці за зразком зі скріншота -->
+                        <div class="lg:col-span-4 bg-white border-2 border-slate-300 rounded-2xl p-4 flex flex-col items-center">
+                            <svg viewBox="0 0 280 260" class="w-full max-w-[250px] h-auto">
+                                <!-- Конфорка та газове полум'я -->
+                                <ellipse cx="145" cy="232" rx="75" ry="12" fill="#334155"/>
+                                <g fill="#f97316" stroke="#facc15" stroke-width="1">
+                                    <polygon points="82,230 86,214 90,230"/>
+                                    <polygon points="96,232 100,214 104,232"/>
+                                    <polygon points="110,234 114,215 118,234"/>
+                                    <polygon points="124,235 128,216 132,235"/>
+                                    <polygon points="138,236 142,216 146,236"/>
+                                    <polygon points="152,236 156,216 160,236"/>
+                                    <polygon points="166,235 170,216 174,235"/>
+                                    <polygon points="180,234 184,215 188,234"/>
+                                    <polygon points="194,232 198,214 202,232"/>
+                                    <polygon points="206,230 210,214 214,230"/>
+                                </g>
+                                <!-- Носик чайника зліва -->
+                                <path d="M90,185 Q58,175 48,125 L62,122 Q72,155 96,162 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+                                <!-- Корпус червоного чайника -->
+                                <path d="M84,218 C75,160 95,112 145,112 C195,112 215,160 206,218 Q145,232 84,218 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
+                                <ellipse cx="145" cy="115" rx="34" ry="8" fill="#991b1b"/>
+                                <!-- Ручка чайника -->
+                                <path d="M98,132 C85,68 205,68 192,132" fill="none" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
+                                <!-- Кришка, що підстрибує -->
+                                <g class="lid-bounce">
+                                    <ellipse cx="145" cy="108" rx="32" ry="8" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+                                    <circle cx="145" cy="98" r="7" fill="#1e293b"/>
+                                </g>
+                                <!-- Клуби пари -->
+                                <g fill="#bae6fd" opacity="0.75">
+                                    <circle cx="48" cy="108" r="10"/>
+                                    <circle cx="40" cy="92" r="12"/>
+                                    <circle cx="34" cy="74" r="14"/>
+                                    <circle cx="128" cy="95" r="8"/>
+                                    <circle cx="164" cy="94" r="8"/>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="lg:col-span-8">
+                            <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[160px] rounded-2xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition p-4">
+                                <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-3 rounded-xl shadow-sm text-center">
+                                    <i class="fa-solid fa-eye mr-2"></i> Показати пояснення на прикладі чайника
+                                </span>
+                            </button>
+                            <div class="hidden bg-white border-2 border-sky-400 p-6 rounded-2xl text-2xl font-bold leading-relaxed space-y-2">
+                                <p>У цій системі:</p>
+                                <p>• <strong>Нагрівник</strong> — газовий пальник, що надає теплоту воді;</p>
+                                <p>• <strong>Робоче тіло</strong> — водяна пара, яка утворюється під час кипіння, розширюється і виконує <strong>механічну роботу</strong> (піднімає кришку чайника);</p>
+                                <p>• <strong>Холодильник</strong> — навколишнє повітря, куди виходить пара, коли кришка піднімається, після чого кришка опускається і цикл повторюється.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Підпункт 11.2 -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 space-y-4">
+                    <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                        <span class="text-3xl text-teal-600">•</span> Хто створив першу теплову машину для промислового застосування?
+                    </p>
+                    <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[70px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                        <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-2 rounded-lg shadow-sm">Показати відповідь</span>
+                    </button>
+                    <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-5 rounded-xl text-2xl font-bold">
+                        Першу парову машину, придатну для широкого промислового застосування, створив і вдосконалив шотландський винахідник <strong>Джеймс Ватт</strong> (у 1769–1784 рр.).
+                    </div>
+                </div>
+
+                <!-- Підпункт 11.3 -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 space-y-4">
+                    <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                        <span class="text-3xl text-teal-600">•</span> Чи можна сконструювати таку теплову машину, у якій для виконання механічної роботи в $1\ \text{Дж}$ витрачається внутрішня енергія, що дорівнює $1\ \text{Дж}$?
+                    </p>
+                    <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[70px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                        <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-2 rounded-lg shadow-sm">Показати відповідь</span>
+                    </button>
+                    <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-5 rounded-xl text-2xl font-bold">
+                        <strong>Ні, неможливо.</strong> Така машина мала б ККД $= 100\%$, що неможливо, адже для циклічної роботи теплового двигуна частина отриманої від нагрівника теплоти обов’язково має бути передана холодильнику ($Q_{\text{н}} = A_{\text{кор}} + Q_{\text{х}}$, тому $Q_{\text{н}} > 1\ \text{Дж}$).
+                    </div>
+                </div>
+
+                <!-- Підпункт 11.4 -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 space-y-4">
+                    <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                        <span class="text-3xl text-teal-600">•</span> Які основні види втрат енергії в теплових двигунах?
+                    </p>
+                    <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[70px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                        <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-2 rounded-lg shadow-sm">Показати відповідь</span>
+                    </button>
+                    <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-5 rounded-xl text-2xl font-bold">
+                        Основні втрати енергії: теплота, що виноситься з <strong>відпрацьованими (вихлопними) газами</strong>; витрати на <strong>нагрівання деталей двигуна</strong> та системи охолодження; витрати на <strong>подолання тертя</strong> рухомих частин механізму; неповне згоряння палива.
+                    </div>
+                </div>
+
+                <!-- Підпункт 11.5 -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 space-y-4">
+                    <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                        <span class="text-3xl text-teal-600">•</span> Чому ККД теплового двигуна завжди менший за $100\%$?
+                    </p>
+                    <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-sky-50 min-h-[70px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                        <span class="text-xl md:text-2xl font-bold text-sky-800 bg-white/95 px-6 py-2 rounded-lg shadow-sm">Показати відповідь</span>
+                    </button>
+                    <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-5 rounded-xl text-2xl font-bold">
+                        Тому що неможливо всю отриману від нагрівника кількість теплоти перетворити на корисну механічну роботу: частина теплоти неминуче передається холодильнику ($Q_{\text{х}} > 0$) і витрачається на тертя та нагрівання деталей, отже $A_{\text{кор}} < Q_{\text{повна}}$ і $\eta < 100\%$.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЗАВДАННЯ 12: РОЗВ'ЯЗУВАННЯ ЗАДАЧ 12.1–12.4* (Скріншот 3) -->
+        <section id="sec-12" class="physics-board rounded-3xl p-6 md:p-10 w-full flex flex-col gap-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-start gap-3">
+                    <span class="text-rose-600">12.</span> Розв’яжи задачі.
+                </h2>
+                <span class="bg-rose-100 text-rose-900 font-extrabold px-4 py-1.5 rounded-full text-base md:text-lg">
+                    Обери задачу на панелі нижче
+                </span>
+            </div>
+
+            <!-- Перемикач слайдів задач 12.1 – 12.4* -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button onclick="switchTaskSlide('slide-121', this)" class="task-slide-btn active bg-rose-600 text-white border-2 border-rose-600 font-black text-xl md:text-2xl py-3.5 px-4 rounded-2xl shadow-sm transition">
+                    Задача 12.1
+                </button>
+                <button onclick="switchTaskSlide('slide-122', this)" class="task-slide-btn bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-300 font-black text-xl md:text-2xl py-3.5 px-4 rounded-2xl transition">
+                    Задача 12.2
+                </button>
+                <button onclick="switchTaskSlide('slide-123', this)" class="task-slide-btn bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-300 font-black text-xl md:text-2xl py-3.5 px-4 rounded-2xl transition">
+                    Задача 12.3
+                </button>
+                <button onclick="switchTaskSlide('slide-124', this)" class="task-slide-btn bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-300 font-black text-xl md:text-2xl py-3.5 px-4 rounded-2xl transition">
+                    Задача 12.4*
+                </button>
+            </div>
+
+            <!-- СЛАЙД ЗАДАЧІ 12.1 -->
+            <div id="slide-121" class="task-slide-panel bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    12.1. Під час повного згоряння палива в тепловому двигуні виділилося $800\ \text{Дж}$ теплоти. Визнач ККД теплового двигуна, якщо він виконав корисну роботу, що дорівнює $200\ \text{Дж}$.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $\eta =$</span>
+                    <input type="number" id="ans-121" placeholder="..." class="input-box w-40 md:w-48 text-3xl">
+                    <span>$\%$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-121', 25, 'sol-121')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            Перевірити
+                        </button>
+                        <button onclick="toggleSolution('sol-121')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            <i class="fa-solid fa-file-pen mr-2"></i> Повне розв’язання
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Повне розв'язання 12.1 -->
+                <div id="sol-121" class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 text-2xl font-bold shadow-md">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-4 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-400 pr-4 space-y-4">
+                            <p class="text-sky-700 font-black border-b border-slate-300 pb-1">Дано:</p>
+                            <p>$Q_{\text{повна}} = 800\ \text{Дж}$</p>
+                            <p>$A_{\text{кор}} = 200\ \text{Дж}$</p>
+                            <div class="border-t-2 border-slate-400 pt-3">
+                                <p>$\eta - ?$</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-8 space-y-3">
+                            <p class="text-sky-700 font-black">Розв’язання:</p>
+                            <p>1) Запишемо формулу коефіцієнта корисної дії (ККД) теплового двигуна:</p>
+                            <p class="pl-4">$\eta = \frac{A_{\text{кор}}}{Q_{\text{повна}}} \cdot 100\%$</p>
+                            <p>2) Підставимо числові значення та обчислимо:</p>
+                            <p class="pl-4">$\eta = \frac{200\ \text{Дж}}{800\ \text{Дж}} \cdot 100\% = 0,25 \cdot 100\% = 25\%$.</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 mt-4 text-emerald-900 font-black">
+                                Відповідь: $\eta = 25\%$.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- СЛАЙД ЗАДАЧІ 12.2 -->
+            <div id="slide-122" class="task-slide-panel hidden bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    12.2. Двигун теплової машини виконав корисну роботу, що дорівнює $2\ \text{МДж}$. Яка енергія виділилася під час повного згоряння палива, якщо ККД двигуна становить $25\%$?
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $Q_{\text{повна}} =$</span>
+                    <input type="number" id="ans-122" placeholder="..." class="input-box w-40 md:w-48 text-3xl">
+                    <span>$\text{МДж}$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-122', 8, 'sol-122')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            Перевірити
+                        </button>
+                        <button onclick="toggleSolution('sol-122')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            <i class="fa-solid fa-file-pen mr-2"></i> Повне розв’язання
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Повне розв'язання 12.2 -->
+                <div id="sol-122" class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 text-2xl font-bold shadow-md">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-400 pr-4 space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="space-y-2">
+                                    <p class="text-sky-700 font-black border-b border-slate-300 pb-1">Дано:</p>
+                                    <p>$A_{\text{кор}} = 2\ \text{МДж}$</p>
+                                    <p>$\eta = 25\%$</p>
+                                </div>
+                                <div class="space-y-2 border-l border-slate-300 pl-3">
+                                    <p class="text-indigo-700 font-black border-b border-slate-300 pb-1">СІ:</p>
+                                    <p>$2 \cdot 10^6\ \text{Дж}$</p>
+                                    <p>$0,25$</p>
+                                </div>
+                            </div>
+                            <div class="border-t-2 border-slate-400 pt-3">
+                                <p>$Q_{\text{повна}} - ?$</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-3">
+                            <p class="text-sky-700 font-black">Розв’язання:</p>
+                            <p>1) З формули ККД виразимо повну кількість теплоти:</p>
+                            <p class="pl-4">$\eta = \frac{A_{\text{кор}}}{Q_{\text{повна}}} \Rightarrow Q_{\text{повна}} = \frac{A_{\text{кор}}}{\eta}$</p>
+                            <p>2) Обчислимо енергію, що виділилася під час згоряння палива:</p>
+                            <p class="pl-4">$Q_{\text{повна}} = \frac{2 \cdot 10^6\ \text{Дж}}{0,25} = 8 \cdot 10^6\ \text{Дж} = 8\ \text{МДж}$.</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 mt-4 text-emerald-900 font-black">
+                                Відповідь: $Q_{\text{повна}} = 8\ \text{МДж}$ ($8 \cdot 10^6\ \text{Дж}$).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- СЛАЙД ЗАДАЧІ 12.3 -->
+            <div id="slide-123" class="task-slide-panel hidden bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    12.3. Теплова машина виконала роботу $100\ \text{кДж}$, а в навколишнє середовище віддала $300\ \text{кДж}$ теплоти. Обчисли ККД теплової машини.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $\eta =$</span>
+                    <input type="number" id="ans-123" placeholder="..." class="input-box w-40 md:w-48 text-3xl">
+                    <span>$\%$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-123', 25, 'sol-123')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            Перевірити
+                        </button>
+                        <button onclick="toggleSolution('sol-123')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            <i class="fa-solid fa-file-pen mr-2"></i> Повне розв’язання
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Повне розв'язання 12.3 -->
+                <div id="sol-123" class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 text-2xl font-bold shadow-md">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-400 pr-4 space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="space-y-2">
+                                    <p class="text-sky-700 font-black border-b border-slate-300 pb-1">Дано:</p>
+                                    <p>$A = 100\ \text{кДж}$</p>
+                                    <p>$Q_{\text{х}} = 300\ \text{кДж}$</p>
+                                </div>
+                                <div class="space-y-2 border-l border-slate-300 pl-3">
+                                    <p class="text-indigo-700 font-black border-b border-slate-300 pb-1">СІ:</p>
+                                    <p>$100\,000\ \text{Дж}$</p>
+                                    <p>$300\,000\ \text{Дж}$</p>
+                                </div>
+                            </div>
+                            <div class="border-t-2 border-slate-400 pt-3">
+                                <p>$\eta - ?$</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-3">
+                            <p class="text-sky-700 font-black">Розв’язання:</p>
+                            <p>1) Кількість теплоти, отримана від нагрівника, дорівнює сумі виконаної роботи та теплоти, відданої холодильнику (навколишньому середовищу):</p>
+                            <p class="pl-4">$Q_{\text{н}} = A + Q_{\text{х}} = 100\,000\ \text{Дж} + 300\,000\ \text{Дж} = 400\,000\ \text{Дж}$.</p>
+                            <p>2) Обчислимо ККД теплової машини:</p>
+                            <p class="pl-4">$\eta = \frac{A}{Q_{\text{н}}} \cdot 100\% = \frac{100\,000\ \text{Дж}}{400\,000\ \text{Дж}} \cdot 100\% = 0,25 \cdot 100\% = 25\%$.</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 mt-4 text-emerald-900 font-black">
+                                Відповідь: $\eta = 25\%$.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- СЛАЙД ЗАДАЧІ 12.4* -->
+            <div id="slide-124" class="task-slide-panel hidden bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                        12.4.* Обчисли ККД теплового двигуна автомобіля, який має потужність $22\ \text{кВт}$ та витрачає $10\ \text{л}$ бензину на $100\ \text{км}$ шляху за швидкості рівномірного руху $90\ \frac{\text{км}}{\text{год}}$.
+                    </p>
+                    <div class="bg-amber-50 border-2 border-amber-300 text-amber-950 px-4 py-2.5 rounded-xl text-lg md:text-xl font-bold">
+                        Табличні дані для бензину: $\rho = 710\ \frac{\text{кг}}{\text{м}^3}$, $\ q = 46\ \frac{\text{МДж}}{\text{кг}}$
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $\eta \approx$</span>
+                    <input type="number" id="ans-124" placeholder="..." class="input-box w-40 md:w-48 text-3xl">
+                    <span>$\%$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-124', 27, 'sol-124')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            Перевірити
+                        </button>
+                        <button onclick="toggleSolution('sol-124')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            <i class="fa-solid fa-file-pen mr-2"></i> Повне розв’язання
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Повне розв'язання 12.4* -->
+                <div id="sol-124" class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 text-2xl font-bold shadow-md">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-400 pr-4 space-y-4">
+                            <div class="grid grid-cols-2 gap-2 text-xl md:text-2xl">
+                                <div class="space-y-2">
+                                    <p class="text-sky-700 font-black border-b border-slate-300 pb-1">Дано:</p>
+                                    <p>$N = 22\ \text{кВт}$</p>
+                                    <p>$V = 10\ \text{л}$</p>
+                                    <p>$l = 100\ \text{км}$</p>
+                                    <p>$v = 90\ \frac{\text{км}}{\text{год}}$</p>
+                                    <p>$\rho = 710\ \frac{\text{кг}}{\text{м}^3}$</p>
+                                    <p>$q = 46\ \frac{\text{МДж}}{\text{кг}}$</p>
+                                </div>
+                                <div class="space-y-2 border-l border-slate-300 pl-3">
+                                    <p class="text-indigo-700 font-black border-b border-slate-300 pb-1">СІ:</p>
+                                    <p>$22\,000\ \text{Вт}$</p>
+                                    <p>$0,01\ \text{м}^3$</p>
+                                    <p>$100\,000\ \text{м}$</p>
+                                    <p>$25\ \frac{\text{м}}{\text{с}}$</p>
+                                    <p>$710\ \frac{\text{кг}}{\text{м}^3}$</p>
+                                    <p>$4,6 \cdot 10^7\ \frac{\text{Дж}}{\text{кг}}$</p>
+                                </div>
+                            </div>
+                            <div class="border-t-2 border-slate-400 pt-3">
+                                <p>$\eta - ?$</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-3 text-xl md:text-2xl">
+                            <p class="text-sky-700 font-black">Розв’язання:</p>
+                            <p>1) Час руху автомобіля: $t = \frac{l}{v} = \frac{100\,000\ \text{м}}{25\ \text{м}/\text{с}} = 4\,000\ \text{с}$.</p>
+                            <p>2) Корисна робота двигуна за цей час: $A_{\text{кор}} = N \cdot t = 22\,000\ \text{Вт} \cdot 4\,000\ \text{с} = 8,8 \cdot 10^7\ \text{Дж}$.</p>
+                            <p>3) Маса витраченого бензину: $m = \rho \cdot V = 710\ \frac{\text{кг}}{\text{м}^3} \cdot 0,01\ \text{м}^3 = 7,1\ \text{кг}$.</p>
+                            <p>4) Повна кількість теплоти від згоряння бензину: $Q_{\text{повна}} = q \cdot m = 4,6 \cdot 10^7\ \frac{\text{Дж}}{\text{кг}} \cdot 7,1\ \text{кг} = 3,266 \cdot 10^8\ \text{Дж}$.</p>
+                            <p>5) ККД двигуна: $\eta = \frac{A_{\text{кор}}}{Q_{\text{повна}}} \cdot 100\% = \frac{8,8 \cdot 10^7}{3,266 \cdot 10^8} \cdot 100\% \approx 26,9\% \approx 27\%$.</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 mt-4 text-emerald-900 font-black">
+                                Відповідь: $\eta \approx 27\%$.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Безпечне оновлення формул MathJax
+        function renderMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch(err => console.log(err));
+            }
+        }
+
+        // Плавний скролінг до обраного розділу
+        function scrollToSection(sectionId) {
+            const container = document.getElementById('main-scroll');
+            const target = document.getElementById(sectionId);
+            if (container && target) {
+                const topPos = target.offsetTop - container.offsetTop - 16;
+                container.scrollTo({ top: topPos, behavior: 'smooth' });
+            }
+        }
+
+        // Відкриття прихованих відповідей у зошиті
+        function revealBlock(btn) {
+            btn.classList.add('hidden');
+            if (btn.nextElementSibling) {
+                btn.nextElementSibling.classList.remove('hidden');
+                renderMath();
+            }
+        }
+
+        // Анімація вильоту корка у досліді (Завдання 5)
+        function launchCork() {
+            const cork = document.getElementById('flying-cork');
+            if (cork) {
+                cork.style.transform = 'translate(38px, 0px) rotate(14deg)';
+                setTimeout(() => {
+                    cork.style.transform = 'translate(0px, 0px) rotate(0deg)';
+                }, 1600);
+            }
+        }
+
+        // Перевірка та заповнення Завдання 6
+        function checkSection6() {
+            const markField = (id, validList) => {
+                const el = document.getElementById(id);
+                const val = el.value.trim().toLowerCase();
+                if (validList.includes(val)) {
+                    el.style.backgroundColor = '#d1fae5';
+                    el.style.borderColor = '#10b981';
+                } else {
+                    el.style.backgroundColor = '#ffe4e6';
+                    el.style.borderColor = '#f43f5e';
+                }
+            };
+            markField('t6-count', ['трьох', '3', '3-х']);
+            markField('diag-heater', ['нагрівник']);
+            markField('diag-body', ['робоче тіло']);
+            markField('diag-cooler', ['холодильник']);
+            markField('def-heater', ['нагрівник']);
+            markField('def-cooler', ['холодильник']);
+            markField('def-body', ['робоче тіло']);
+        }
+
+        function fillSection6() {
+            document.getElementById('t6-count').value = 'трьох';
+            document.getElementById('diag-heater').value = 'Нагрівник';
+            document.getElementById('diag-body').value = 'Робоче тіло';
+            document.getElementById('diag-cooler').value = 'Холодильник';
+            document.getElementById('def-heater').value = 'Нагрівник';
+            document.getElementById('def-cooler').value = 'Холодильник';
+            document.getElementById('def-body').value = 'Робоче тіло';
+            checkSection6();
+        }
+
+        // Перевірка та заповнення Завдання 7
+        function checkSection7() {
+            const markField = (id, validList) => {
+                const el = document.getElementById(id);
+                const val = el.value.trim().toLowerCase();
+                if (validList.includes(val)) {
+                    el.style.backgroundColor = '#d1fae5';
+                    el.style.borderColor = '#10b981';
+                } else {
+                    el.style.backgroundColor = '#ffe4e6';
+                    el.style.borderColor = '#f43f5e';
+                }
+            };
+            markField('t7-1', ['робоче тіло']);
+            markField('t7-2', ['нагрівника']);
+            markField('t7-3', ['робоче тіло']);
+            markField('t7-4', ['холодильнику', 'холодильникові']);
+        }
+
+        function fillSection7() {
+            document.getElementById('t7-1').value = 'Робоче тіло';
+            document.getElementById('t7-2').value = 'нагрівника';
+            document.getElementById('t7-3').value = 'робоче тіло';
+            document.getElementById('t7-4').value = 'холодильнику';
+            checkSection7();
+        }
+
+        // Перемикання відображення повного розв'язання задачі
+        function toggleSolution(solId) {
+            const solBlock = document.getElementById(solId);
+            if (solBlock) {
+                solBlock.classList.toggle('hidden');
+                renderMath();
+            }
+        }
+
+        // Послайдове перемикання задач у розділі 12
+        function switchTaskSlide(slideId, btn) {
+            document.querySelectorAll('.task-slide-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            document.getElementById(slideId).classList.remove('hidden');
+
+            document.querySelectorAll('.task-slide-btn').forEach(b => {
+                b.className = 'task-slide-btn bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-300 font-black text-xl md:text-2xl py-3.5 px-4 rounded-2xl transition';
+            });
+            btn.className = 'task-slide-btn active bg-rose-600 text-white border-2 border-rose-600 font-black text-xl md:text-2xl py-3.5 px-4 rounded-2xl shadow-sm transition';
+            
+            renderMath();
+        }
+
+        // Універсальна перевірка числових відповідей у задачах 12.1–12.4*
+        function checkTask(inputId, expected, solId) {
+            const input = document.getElementById(inputId);
+            const val = parseFloat(input.value.replace(',', '.'));
+            
+            if (!isNaN(val) && Math.abs(val - expected) < 0.25) {
+                input.classList.remove('bg-sky-50', 'bg-rose-100', 'border-rose-500', 'text-rose-900');
+                input.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                const sol = document.getElementById(solId);
+                if (sol) {
+                    sol.classList.remove('hidden');
+                    renderMath();
+                }
+            } else {
+                input.classList.remove('bg-sky-50', 'bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                input.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+            }
+        }
+
+        // Повноекранний режим
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => console.log(err));
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        window.onload = renderMath;
+    </script>
+</body>
+</html>
